@@ -42,3 +42,75 @@ void Carrera::seleccionarAutos() {
     cout << "Tu auto: " << autoJugador.getNombre() << endl;
     cout << "Auto CPU: " << autoCPU.getNombre() << endl;
 }
+
+void Carrera::iniciar() {
+    seleccionarAutos();
+    turnoActual = 1;
+
+    while (!hayGanador()) {
+        ejecutarTurno();
+        ++turnoActual;
+    }
+    mostrarResultadoFinal();
+}
+
+void Carrera::ejecutarTurno() {
+    uniform_int_distribution<int> distSuerte(1,10);
+    int suerteJugador = distSuerte(rng);
+    int suerteCPU = distSuerte(rng);
+
+    evaluarEvento(autoJugador);
+    evaluarEvento(autoCPU);
+
+    int avanceJugador = autoJugador.avanzar(suerteJugador);
+    int avanceCPU = autoCPU.avanzar(suerteCPU);
+
+    cout << "\n ----- Turno actual: " << turnoActual << "-----" << endl;
+    cout << autoJugador.getNombre() << " avanzo " << avanceJugador << "m" << endl;
+    cout << "(Total : " << autoJugador.getPosicionActual() << " /" << distanciaMeta << " m)" << endl;
+    cout << autoCPU.getNombre() << " avanzo " << avanceCPU << "m" << endl;
+    cout << "(Total : " << autoCPU.getPosicionActual() << " /" << distanciaMeta << " m)" << endl;
+
+}
+
+void Carrera::evaluarEvento(Auto& vehiculo) {
+    uniform_int_distribution<int> distProb(1, 100);
+    uniform_int_distribution<int> distMetros(10, 30);
+    int prob = distProb(rng);
+    if (prob <= 20) {
+        int extra = distMetros(rng);
+        vehiculo.aplicarBoost(extra);
+        cout << " --BOOST-- " << vehiculo.getNombre() << " consiguio " << extra << " m extra" << endl;
+    }else if (prob <=40) {
+        int menos = distMetros(rng);
+        vehiculo.aplicarRetroceso(menos);
+        cout << " --Retrocesoooooo-- " << vehiculo.getNombre() << " se resbalo y perdio " << menos << " m" << endl;
+    }
+
+}
+
+bool Carrera::hayGanador() const {
+    return autoJugador.getPosicionActual() >= distanciaMeta || autoCPU.getPosicionActual() >= distanciaMeta;
+}
+
+void Carrera::mostrarResultadoFinal()const {
+    int posJugador = autoJugador.getPosicionActual();
+    int posCPU = autoCPU.getPosicionActual();
+    cout << "\n==== RESULTADO FINAL (META: " << distanciaMeta << " m) ====" << endl;
+    cout << "Jugador (" << autoJugador.getNombre() << "): " << posJugador << " m" << endl;
+    cout << "CPU     (" << autoCPU.getNombre() << "): " << posCPU << " m" << endl;
+
+    if (posJugador >= distanciaMeta && posCPU >= distanciaMeta) {
+        if (posJugador > posCPU) {
+            cout << "FELICIDADEEES USTED HA GANADOO!!!" << endl;
+        } else if (posCPU > posJugador) {
+            cout << "Usted ha Perdido, intente de nuevo" << endl;
+        }else {
+            cout << "Empateee" << endl;
+        }
+    }else if (posJugador >= distanciaMeta) {
+        cout << "FELICIDADEEES USTED HA GANADOO!!!" << endl;
+    }else if (posCPU >= distanciaMeta) {
+        cout << "Usted ha Perdido, intente de nuevo" << endl;
+    }
+}

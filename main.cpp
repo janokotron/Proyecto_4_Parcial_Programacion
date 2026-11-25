@@ -1,6 +1,7 @@
-#include <iostream>
+#include "Carrera.h"
 
 int main() {
-    std::cout << "Hello, World!" << std::endl;
+    Carrera carrera(1000);
+    carrera.iniciar();
     return 0;
 }

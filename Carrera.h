@@ -12,13 +12,17 @@ private:
     int distanciaMeta;
     int turnoActual;
     std::mt19937 rng;
-
+    bool hayGanador() const;
     void inicializarCatalogo();
+    void ejecutarTurno();
+    void evaluarEvento(Auto& vehiculo);
+    void mostrarResultadoFinal() const;
 
 public:
     Carrera(int distanciaMeta = 1000);
 
     void seleccionarAutos();
+    void iniciar();
 
 };
 
