@@ -1,4 +1,5 @@
 #include "Carrera.h"
+#include <conio.h>
 
 Carrera::Carrera(int distanciaMeta)
     : autoJugador("Base", "Generico", "Modelo", 2020, 20, 5),
@@ -9,12 +10,18 @@ Carrera::Carrera(int distanciaMeta)
     inicializarCatalogo();
 }
 
+void Carrera::esperarEspacio() const {
+    cout << "Presiona [ESPACIO] para el siguiente turno..." << endl;
+    while (_getch() != ' ') {
+    }
+}
+
 void Carrera::inicializarCatalogo() {
     catalogo.clear();
     catalogo.emplace_back("Lancer Evolution X", "Mitsubishi", "Lancer Evolution", 2015, 24, 5);
-    catalogo.emplace_back("Ford GT", "Ford", "GT", 2022, 35, 2);
-    catalogo.emplace_back("Ferrari 458 Italia", "Ferrari", "458 Italia", 2015, 33, 3);
-    catalogo.emplace_back("Dugati Panigale V4", "Ducati", "Panigale V4", 2025, 30,4);
+    catalogo.emplace_back("Ford GT", "Ford", "GT", 2022, 35, 0);
+    catalogo.emplace_back("Ferrari 458 Italia", "Ferrari", "458 Italia", 2015, 33, 1);
+    catalogo.emplace_back("Dugati Panigale V4", "Ducati", "Panigale V4", 2025, 30,2);
     catalogo.emplace_back("Yamaha YZ250", "Yamaha", "YZ250", 2025, 11, 10);
     catalogo.emplace_back("RAM 1500 TRX", "RAM", "1500 TRX", 2020, 19, 8);
 }
@@ -27,7 +34,7 @@ void Carrera::seleccionarAutos() {
     }
     int eleccion = 0;
     do {
-        cout << "Seleccione su vehiculo (1-" << catalogo.size() << "): ";
+        cout << "Seleccione su vehiculo (1-" << catalogo.size() << "): \n";
         cin >> eleccion;
     }while (eleccion < 1 || eleccion > catalogo.size());
 
@@ -48,8 +55,12 @@ void Carrera::iniciar() {
     turnoActual = 1;
 
     while (!hayGanador()) {
+        if (turnoActual >= 1) {
+            esperarEspacio();
+        }
         ejecutarTurno();
         ++turnoActual;
+
     }
     mostrarResultadoFinal();
 }
@@ -59,32 +70,34 @@ void Carrera::ejecutarTurno() {
     int suerteJugador = distSuerte(rng);
     int suerteCPU = distSuerte(rng);
 
-    evaluarEvento(autoJugador);
-    evaluarEvento(autoCPU);
-
+    if (turnoActual > 1) {
+        evaluarEvento(autoJugador, "Jugador 1");
+        evaluarEvento(autoCPU, "CPU");
+    }
+    
     int avanceJugador = autoJugador.avanzar(suerteJugador);
     int avanceCPU = autoCPU.avanzar(suerteCPU);
 
     cout << "\n ----- Turno actual: " << turnoActual << "-----" << endl;
-    cout << autoJugador.getNombre() << " avanzo " << avanceJugador << "m" << endl;
+    cout << " Usted: " << autoJugador.getNombre() << " avanzo " << avanceJugador << "m" << endl;
     cout << "(Total : " << autoJugador.getPosicionActual() << " /" << distanciaMeta << " m)" << endl;
-    cout << autoCPU.getNombre() << " avanzo " << avanceCPU << "m" << endl;
+    cout << "CPU: " << autoCPU.getNombre() << " avanzo " << avanceCPU << "m" << endl;
     cout << "(Total : " << autoCPU.getPosicionActual() << " /" << distanciaMeta << " m)" << endl;
 
 }
 
-void Carrera::evaluarEvento(Auto& vehiculo) {
+void Carrera::evaluarEvento(Auto& vehiculo, const string& etiqueta) {
     uniform_int_distribution<int> distProb(1, 100);
     uniform_int_distribution<int> distMetros(10, 30);
     int prob = distProb(rng);
     if (prob <= 20) {
         int extra = distMetros(rng);
         vehiculo.aplicarBoost(extra);
-        cout << " --BOOST-- " << vehiculo.getNombre() << " consiguio " << extra << " m extra" << endl;
+        cout << " --BOOST-- [" << etiqueta << "] " << vehiculo.getNombre() << " consiguio " << extra << " m extra" << endl;
     }else if (prob <=40) {
         int menos = distMetros(rng);
         vehiculo.aplicarRetroceso(menos);
-        cout << " --Retrocesoooooo-- " << vehiculo.getNombre() << " se resbalo y perdio " << menos << " m" << endl;
+        cout << " --Retrocesoooooo-- [" << etiqueta << "] "  << vehiculo.getNombre() << " se resbalo y perdio " << menos << " m" << endl;
     }
 
 }

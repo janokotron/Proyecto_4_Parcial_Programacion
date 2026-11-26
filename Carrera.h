@@ -15,8 +15,10 @@ private:
     bool hayGanador() const;
     void inicializarCatalogo();
     void ejecutarTurno();
-    void evaluarEvento(Auto& vehiculo);
+    void evaluarEvento(Auto& vehiculo, const string& etiqueta);
     void mostrarResultadoFinal() const;
+    void esperarEspacio() const;
+
 
 public:
     Carrera(int distanciaMeta = 1000);
